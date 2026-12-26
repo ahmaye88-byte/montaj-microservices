@@ -3,7 +3,7 @@
 **Course:** Advanced Software Engineering (ICTS 6302) – Islamic University of Gaza
 **Student:** Ahmed H. Ayesh (120242924) – **Teacher:** Dr. Abdelkareem Alashqar – December 2026
 
-**Project video:** _link will be added here_
+**Project video:** https://youtu.be/-TRnSjdx4vg
 **Project document (PDF):** [`docs/Montaj_Running_Project.pdf`](docs/Montaj_Running_Project.pdf)
 
 Montaj is a stage-based video production and approval system for freelance video providers and their clients.
