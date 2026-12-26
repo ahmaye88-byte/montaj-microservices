@@ -1,0 +1,18 @@
+server:
+  port: 8082
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/stage_db}
+    username: ${DB_USER:montaj}
+    password: ${DB_PASSWORD:montaj}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+# Business setting read from the Configuration Server:
+# number of revision rounds included in every stage (Feature F7)
+montaj:
+  stages:
+    included-rounds: 2

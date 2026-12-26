@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#c0392b"/></marker></defs>
+<style>.bx{fill:#eef3fb;stroke:#12305e;stroke-width:1.6}.sv{fill:#fff7e3;stroke:#b7791f;stroke-width:1.6}.inf{fill:#eaf6ee;stroke:#2e7d4f;stroke-width:1.6}.t{font-size:15px;font-weight:bold;fill:#12305e;text-anchor:middle}.s{font-size:12.5px;fill:#333;text-anchor:middle}.l{font-size:12px;fill:#333}.r{font-size:12px;fill:#c0392b}</style>
+<rect class="bx" x="300" y="15" width="300" height="52" rx="8"/><text class="t" x="450" y="38">Web UI (browser)</text><text class="s" x="450" y="56">client order link · provider dashboard</text>
+<line x1="450" y1="67" x2="450" y2="108" stroke="#333" stroke-width="1.6" marker-end="url(#a)"/><text class="l" x="458" y="92">HTTP :8080</text>
+<rect class="bx" x="250" y="110" width="400" height="62" rx="8"/><text class="t" x="450" y="135">API Gateway :8080</text><text class="s" x="450" y="155">single entry point · routes · Circuit Breaker + fallback</text>
+<g stroke="#333" stroke-width="1.6" fill="none" marker-end="url(#a)"><path d="M330,172 L150,250"/><path d="M450,172 L450,250"/><path d="M570,172 L750,250"/></g>
+<text class="l" x="160" y="205">/api/orders/**</text><text class="l" x="458" y="215">/api/stages/**</text><text class="l" x="640" y="200">/api/templates/**</text><text class="l" x="640" y="216">/api/edit-jobs/**</text>
+<rect class="sv" x="40" y="252" width="230" height="70" rx="8"/><text class="t" x="155" y="278">Order Service :8081</text><text class="s" x="155" y="300">aggregate: Order</text>
+<rect class="sv" x="335" y="252" width="230" height="70" rx="8"/><text class="t" x="450" y="278">Stage Service :8082</text><text class="s" x="450" y="300">aggregate: Stage</text>
+<rect class="sv" x="630" y="252" width="250" height="70" rx="8"/><text class="t" x="755" y="278">AI Montage Service :8083</text><text class="s" x="755" y="300">aggregates: Template, EditJob</text>
+<g fill="#fff" stroke="#12305e" stroke-width="1.6"><path d="M105,370 v40 a50,12 0 0 0 100,0 v-40"/><ellipse cx="155" cy="370" rx="50" ry="12"/><path d="M400,370 v40 a50,12 0 0 0 100,0 v-40"/><ellipse cx="450" cy="370" rx="50" ry="12"/><path d="M705,370 v40 a50,12 0 0 0 100,0 v-40"/><ellipse cx="755" cy="370" rx="50" ry="12"/></g>
+<text class="s" x="155" y="400">order_db</text><text class="s" x="450" y="400">stage_db</text><text class="s" x="755" y="400">montage_db</text>
+<g stroke="#12305e" stroke-width="1.6"><line x1="155" y1="322" x2="155" y2="358"/><line x1="450" y1="322" x2="450" y2="358"/><line x1="755" y1="322" x2="755" y2="358"/></g>
+<text class="s" x="450" y="440">PostgreSQL 17 · one database per service · no shared tables</text>
+<g stroke="#c0392b" stroke-width="1.8" stroke-dasharray="6 4" fill="none"><path d="M335,312 L272,312" marker-end="url(#b)"/><path d="M640,256 C600,234 300,234 262,252" marker-end="url(#b)"/></g>
+<text class="r" x="303" y="337" text-anchor="middle">REST GET</text><text class="r" x="303" y="351" text-anchor="middle">/api/orders/{id}</text><text class="r" x="470" y="246">REST GET /api/orders/{id}</text>
+<rect class="inf" x="40" y="480" width="300" height="70" rx="8"/><text class="t" x="190" y="506" style="fill:#2e7d4f">Discovery Server (Eureka) :8761</text><text class="s" x="190" y="528">services register and find each other by name</text>
+<rect class="inf" x="360" y="480" width="300" height="70" rx="8"/><text class="t" x="510" y="506" style="fill:#2e7d4f">Configuration Server :8888</text><text class="s" x="510" y="528">central settings from config-repo</text>
+<rect class="bx" x="690" y="480" width="270" height="70" rx="8" style="stroke-dasharray:5 4"/><text class="t" x="825" y="506">AI executor (Claude agent)</text><text class="s" x="825" y="528">runs the Edit Spec · human-in-the-loop</text>
+<path d="M800,322 L840,478" stroke="#333" stroke-width="1.4" stroke-dasharray="5 4" fill="none" marker-end="url(#a)"/><text class="l" x="828" y="430">Edit Spec JSON</text>
+<text class="s" x="350" y="578" style="fill:#2e7d4f">Gateway and all three services register in Eureka and load their configuration from the Config Server at startup</text>
+</svg>

@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: ai-montage-service
+  config:
+    # all other settings come from the Configuration Server
+    import: "configserver:${CONFIG_SERVER_URL:http://localhost:8888}"

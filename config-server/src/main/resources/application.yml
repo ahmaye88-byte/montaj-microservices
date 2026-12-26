@@ -1,0 +1,13 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+  profiles:
+    active: native                 # read the settings from a folder, not from a Git server
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: ${CONFIG_REPO:file:../config-repo}

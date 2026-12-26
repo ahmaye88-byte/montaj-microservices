@@ -1,0 +1,153 @@
+# Montaj - Running Project
+# Start everything:  docker compose up -d --build
+# Open the app:      http://localhost:8080
+# Stop everything:   docker compose down
+
+services:
+
+  # ---------------- Infrastructure ----------------
+  config-server:
+    build: ./config-server
+    container_name: config-server
+    ports:
+      - "8888:8888"
+    environment:
+      CONFIG_REPO: file:/config-repo
+    volumes:
+      - ./config-repo:/config-repo          # the settings of all services
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8888/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  discovery-server:
+    build: ./discovery-server
+    container_name: discovery-server
+    ports:
+      - "8761:8761"                         # Eureka dashboard: http://localhost:8761
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "8080:8080"                         # the only entry point for clients
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      EUREKA_URL: http://discovery-server:8761/eureka
+      WEB_UI_URL: http://web-ui:80
+    depends_on:
+      config-server:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+      web-ui:
+        condition: service_started
+
+  # ---------------- Web interface (opened through the gateway: http://localhost:8080) ----------------
+  web-ui:
+    build: ./web-ui
+    container_name: web-ui
+
+  # ---------------- Order Service + its own database ----------------
+  order-db:
+    image: postgres:17-alpine
+    container_name: order-db
+    environment:
+      POSTGRES_DB: order_db
+      POSTGRES_USER: montaj
+      POSTGRES_PASSWORD: montaj
+    volumes:
+      - order-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U montaj -d order_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  order-service:
+    build: ./order-service
+    container_name: order-service
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      EUREKA_URL: http://discovery-server:8761/eureka
+      DB_URL: jdbc:postgresql://order-db:5432/order_db
+    depends_on:
+      config-server:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+      order-db:
+        condition: service_healthy
+
+  # ---------------- Stage Service + its own database ----------------
+  stage-db:
+    image: postgres:17-alpine
+    container_name: stage-db
+    environment:
+      POSTGRES_DB: stage_db
+      POSTGRES_USER: montaj
+      POSTGRES_PASSWORD: montaj
+    volumes:
+      - stage-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U montaj -d stage_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  stage-service:
+    build: ./stage-service
+    container_name: stage-service
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      EUREKA_URL: http://discovery-server:8761/eureka
+      DB_URL: jdbc:postgresql://stage-db:5432/stage_db
+    depends_on:
+      config-server:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+      stage-db:
+        condition: service_healthy
+
+  # ---------------- AI Montage Service + its own database ----------------
+  montage-db:
+    image: postgres:17-alpine
+    container_name: montage-db
+    environment:
+      POSTGRES_DB: montage_db
+      POSTGRES_USER: montaj
+      POSTGRES_PASSWORD: montaj
+    volumes:
+      - montage-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U montaj -d montage_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  ai-montage-service:
+    build: ./ai-montage-service
+    container_name: ai-montage-service
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      EUREKA_URL: http://discovery-server:8761/eureka
+      DB_URL: jdbc:postgresql://montage-db:5432/montage_db
+    depends_on:
+      config-server:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+      montage-db:
+        condition: service_healthy
+
+volumes:
+  order-data:
+  stage-data:
+  montage-data:

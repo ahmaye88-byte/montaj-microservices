@@ -1,0 +1,59 @@
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 2000            # ms: a stopped service is detected quickly
+            response-timeout: 5s
+          routes:
+            - id: order-service
+              uri: lb://order-service          # "lb" = find the service in the Discovery Server
+              predicates:
+                - Path=/api/orders/**
+              filters:
+                - name: CircuitBreaker      # if order-service is down -> /fallback/order-service
+                  args:
+                    name: orderService
+                    fallbackUri: forward:/fallback/order-service
+            - id: stage-service
+              uri: lb://stage-service
+              predicates:
+                - Path=/api/stages/**
+              filters:
+                - name: CircuitBreaker      # if stage-service is down -> /fallback/stage-service
+                  args:
+                    name: stageService
+                    fallbackUri: forward:/fallback/stage-service
+            - id: ai-montage-service
+              uri: lb://ai-montage-service
+              predicates:
+                - Path=/api/templates/**,/api/edit-jobs/**
+              filters:
+                - name: CircuitBreaker      # if ai-montage-service is down -> /fallback/ai-montage-service
+                  args:
+                    name: aiMontageService
+                    fallbackUri: forward:/fallback/ai-montage-service
+            # Any other path (/, /app.js ...) goes to the web interface (checked last)
+            - id: web-ui
+              uri: ${WEB_UI_URL:http://localhost:3000}
+              order: 100
+              predicates:
+                - Path=/**
+
+# Circuit Breaker settings (Resilience4j)
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10            # look at the last 10 calls
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50         # open the circuit when 50% of them failed
+        wait-duration-in-open-state: 10s   # then try the service again after 10 seconds
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 5s               # a call slower than this counts as a failure
